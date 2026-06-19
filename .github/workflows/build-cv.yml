@@ -1,0 +1,44 @@
+name: Build CV PDF & Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.typ'
+      - 'assets/**'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: typst-community/setup-typst@v3
+        with:
+          typst-version: latest
+
+      - name: Install fonts
+        run: |
+          mkdir -p ~/.local/share/fonts
+          wget -q "https://github.com/adobe-fonts/source-sans/releases/download/3.052R/TTF-source-sans-3.052R.zip" -O /tmp/ss.zip
+          unzip -q /tmp/ss.zip -d /tmp/ss && cp /tmp/ss/TTF/*.ttf ~/.local/share/fonts/
+          wget -q "https://github.com/google/roboto/releases/download/v2.138/roboto-android.zip" -O /tmp/roboto.zip
+          unzip -q /tmp/roboto.zip -d /tmp/roboto && cp /tmp/roboto/*.ttf ~/.local/share/fonts/
+          wget -q "https://use.fontawesome.com/releases/v6.5.1/fontawesome-free-6.5.1-desktop.zip" -O /tmp/fa.zip
+          unzip -q /tmp/fa.zip -d /tmp/fa && cp /tmp/fa/fontawesome-free-6.5.1-desktop/otfs/*.otf ~/.local/share/fonts/
+          fc-cache -fv
+
+      - name: Compile CV
+        run: typst compile resume.typ CV_Abu_Saleh_Md_Raihan.pdf
+
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: cv_asm_raihan
+          name: "CV_Abu_Saleh_Md_Raihan"
+          body: "Auto-generated CV PDF"
+          files: CV_Abu_Saleh_Md_Raihan.pdf
+          overwrite: true
