@@ -2,8 +2,8 @@
 
 #show: coverletter.with(
   author: (
-    firstname: "Abu Saleh",
-    lastname: "Md. Raihan",
+    firstname: "Abu Saleh Md.",
+    lastname: "Raihan",
     email: "asmraihanctg14@gmail.com",
     phone: "+49 177 2430173",
     github: "asmraihan",
